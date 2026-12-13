@@ -6,6 +6,7 @@ on:
     paths:
       - "tools/android/**"
       - "docs/ANDROID_DESKTOP_PORT.md"
+      - "docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   pull_request:
@@ -33,6 +34,7 @@ jobs:
           sparse-checkout: |
             tools/android/build_desktop_android.sh
             docs/ANDROID_DESKTOP_PORT.md
+            docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
             docs/ANDROID_DESKTOP_EXTENSIONS.md
           sparse-checkout-cone-mode: false
 
@@ -48,5 +50,8 @@ jobs:
           grep -Fq 'is_desktop_android = true' "$script"
           grep -Fq 'chrome_public_apk' "$script"
           grep -Fq 'ChromePublic.apk' "$script"
+          grep -Fq 'not the port' "$script"
+          grep -Fq 'assert(!is_android)' docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
           test -s docs/ANDROID_DESKTOP_PORT.md
+          test -s docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
           test -s docs/ANDROID_DESKTOP_EXTENSIONS.md
