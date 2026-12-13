@@ -18,6 +18,18 @@ These APIs are designed around Chromium's Android view/content pipeline. They do
 
 A further type-level distinction matters: `gfx::AcceleratedWidget` is `ANativeWindow*` on Android, while `WindowAndroidCompositor::GetSurfaceHandle()` returns `gpu::SurfaceHandle`. The Android host must establish the correct native-window ownership/reference lifetime and cannot assume these two handles are interchangeable merely because both identify a presentation surface.
 
+There are actually three separate Android window identities in the current headers:
+
+- `gfx::NativeWindow` is `ui::WindowAndroid*` on Android (`ui/gfx/native_ui_types.h`). This is Chromium's Activity/window identity used by browser-window APIs.
+- `gfx::AcceleratedWidget` is `ANativeWindow*` on Android. This is the native presentation target expected by the Aura compositor.
+- `WindowAndroidCompositor::GetSurfaceHandle()` returns `gpu::SurfaceHandle`, an opaque GPU surface identifier.
+
+They are not interchangeable. The implementation needs an explicit bridge from the Activity-owned Java `Surface` to a reference-counted `ANativeWindow`, while separately retaining the `WindowAndroid` lifecycle association and creating/owning the appropriate GPU surface handle. The `WindowAndroid` object itself is not an `ANativeWindow`.
+
+## Android does not use the Ozone path by default
+
+The upstream `build/config/ozone.gni` default is `use_ozone = is_chromeos || is_fuchsia || is_linux`; Android is excluded. In `ui/aura/window_tree_host_platform.cc`, the platform-window factory uses Ozone when `BUILDFLAG(IS_OZONE)`, WinWindow on Windows, and otherwise reaches `NOTIMPLEMENTED()` and returns null. Consequently, the new virtual `CreatePlatformWindow()` seam is essential for an Android desktop-host subclass: without that override, the generic Aura host cannot create an Android platform window in the default Android build.
+
 ### 2. The generic desktop Views host depends on the platform-window abstraction
 
 The generic `views::DesktopWindowTreeHostPlatform` derives from both `aura::WindowTreeHostPlatform` and `views::DesktopWindowTreeHost`. The Aura platform host delegates native-window creation to `ui::PlatformWindow` (normally through Ozone) and receives native bounds, activation, input, capture, cursor, and lifecycle callbacks through `ui::PlatformWindowDelegate`.
