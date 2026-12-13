@@ -20,6 +20,9 @@ on:
       - "docs/ANDROID_DESKTOP_PORT.md"
       - "docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md"
       - "docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md"
+      - "docs/ANDROID_DESKTOP_ANDROID_HOST_DESIGN.md"
+      - "docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md"
+      - "docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   workflow_dispatch:
