@@ -18,13 +18,14 @@ These APIs are designed around Chromium's Android view/content pipeline. They do
 
 A further type-level distinction matters: `gfx::AcceleratedWidget` is `ANativeWindow*` on Android, while `WindowAndroidCompositor::GetSurfaceHandle()` returns `gpu::SurfaceHandle`. The Android host must establish the correct native-window ownership/reference lifetime and cannot assume these two handles are interchangeable merely because both identify a presentation surface.
 
-There are actually three separate Android window identities in the current headers:
+There are three separate Android window/surface identities, with an important build-flag caveat:
 
-- `gfx::NativeWindow` is `ui::WindowAndroid*` on Android (`ui/gfx/native_ui_types.h`). This is Chromium's Activity/window identity used by browser-window APIs.
+- In the default Android build where `USE_AURA` is not defined, `gfx::NativeWindow` is `ui::WindowAndroid*` and `gfx::NativeView` is `ui::ViewAndroid*` (`ui/gfx/native_ui_types.h`). This is Chromium's Activity/view identity used by the existing Android browser pipeline.
+- When `USE_AURA` is defined for the proposed desktop-Views build, `gfx::NativeWindow` instead aliases `aura::Window*`. The header's `#if defined(USE_AURA)` branch takes precedence over the Android branch. The port must account for this change rather than assuming the default Android alias remains in force.
 - `gfx::AcceleratedWidget` is `ANativeWindow*` on Android. This is the native presentation target expected by the Aura compositor.
 - `WindowAndroidCompositor::GetSurfaceHandle()` returns `gpu::SurfaceHandle`, an opaque GPU surface identifier.
 
-They are not interchangeable. The implementation needs an explicit bridge from the Activity-owned Java `Surface` to a reference-counted `ANativeWindow`, while separately retaining the `WindowAndroid` lifecycle association and creating/owning the appropriate GPU surface handle. The `WindowAndroid` object itself is not an `ANativeWindow`.
+These types are not interchangeable. The implementation must retain the `WindowAndroid` Activity/lifecycle association, obtain and reference the Java `Surface` as an `ANativeWindow` for the compositor, and manage the GPU surface handle through the Android GPU path. The `WindowAndroid` object itself is not an `ANativeWindow`.
 
 ## Android does not use the Ozone path by default
 
