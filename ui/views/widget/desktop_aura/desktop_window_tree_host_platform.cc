@@ -216,6 +216,12 @@ DesktopWindowTreeHostPlatform::DesktopWindowTreeHostPlatform(
       desktop_native_widget_aura_(desktop_native_widget_aura),
       window_move_client_(this) {}
 
+std::unique_ptr<ui::PlatformWindow>
+DesktopWindowTreeHostPlatform::CreatePlatformWindowForDesktopHost(
+    ui::PlatformWindowInitProperties properties) {
+  return CreatePlatformWindow(std::move(properties));
+}
+
 DesktopWindowTreeHostPlatform::~DesktopWindowTreeHostPlatform() {
   window()->ClearProperty(kHostForRootWindow);
   DCHECK(!platform_window()) << "The host must be closed before destroying it.";
@@ -303,7 +309,8 @@ void DesktopWindowTreeHostPlatform::Init(const Widget::InitParams& params) {
   CHECK(!properties.workspace_extension_delegate, base::NotFatalUntil::M163);
   properties.workspace_extension_delegate = this;
 
-  CreateAndSetPlatformWindow(std::move(properties));
+  SetPlatformWindow(
+      CreatePlatformWindowForDesktopHost(std::move(properties)));
 
   auto* begin_frame_source =
       platform_window() ? GetBeginFrameSourceExtension(*platform_window())
