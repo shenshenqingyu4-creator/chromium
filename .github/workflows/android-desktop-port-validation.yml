@@ -95,9 +95,12 @@ jobs:
           grep -Fq 'BrowserNativeWidgetAura::InitNativeWidget()' docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
           grep -Fq 'not implement the Aura `WindowTreeHost` contract' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
           grep -Fq 'No existing Android Aura desktop host' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+          grep -Fq 'using NativeWindow = aura::Window*' ui/gfx/native_ui_types.h
           grep -Fq 'using NativeWindow = ui::WindowAndroid*' ui/gfx/native_ui_types.h
+          grep -Fq '#if defined(USE_AURA)' ui/gfx/native_ui_types.h
           grep -Fq 'using AcceleratedWidget = ANativeWindow*' ui/gfx/native_ui_types.h
           grep -Fq 'use_ozone = is_chromeos || is_fuchsia || is_linux' build/config/ozone.gni
+          grep -Fq '#elif BUILDFLAG(IS_WIN)' ui/aura/window_tree_host_platform.cc
           grep -Fq 'NOTIMPLEMENTED();' ui/aura/window_tree_host_platform.cc
           grep -Fq 'virtual std::unique_ptr<ui::PlatformWindow> CreatePlatformWindow' ui/aura/window_tree_host_platform.h
           grep -Fq 'CreateAndSetPlatformWindow(std::move(properties))' ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
