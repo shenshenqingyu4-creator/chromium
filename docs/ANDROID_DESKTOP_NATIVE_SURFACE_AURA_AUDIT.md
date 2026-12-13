@@ -27,6 +27,18 @@ There are three separate Android window/surface identities, with an important bu
 
 These types are not interchangeable. The implementation must retain the `WindowAndroid` Activity/lifecycle association, obtain and reference the Java `Surface` as an `ANativeWindow` for the compositor, and manage the GPU surface handle through the Android GPU path. The `WindowAndroid` object itself is not an `ANativeWindow`.
 
+## Existing Android Surface-to-GPU lifetime pattern
+
+The current content compositor provides a concrete reference implementation in `content/browser/renderer_host/compositor_impl_android.cc`, in `CompositorImpl::SetSurface()`:
+
+1. Wrap the Java `Surface` in `gl::ScopedJavaSurface`.
+2. Obtain an `ANativeWindow` using `gl::ScopedANativeWindow`.
+3. Keep the native-window wrapper alive in `window_`.
+4. Register the Java surface with `gpu::GpuSurfaceTracker::AddSurfaceForNativeWidget()` to obtain the `gpu::SurfaceHandle`.
+5. On replacement, hide/tear down the compositor first, unregister the old handle with `RemoveSurface()`, then release the old native-window wrapper and clear the handle.
+
+This is the best in-tree Android reference for Surface lifetime and GPU surface registration. It is not directly reusable as the Aura desktop compositor: it is built around the content compositor's `cc::slim::LayerTree`, frame-sink management, and `WindowAndroidCompositor` contract. The desktop port should reuse the ownership/lifetime pattern, not transplant the content compositor wholesale.
+
 ## Android does not use the Ozone path by default
 
 The upstream `build/config/ozone.gni` default is `use_ozone = is_chromeos || is_fuchsia || is_linux`; Android is excluded. In `ui/aura/window_tree_host_platform.cc`, the platform-window factory uses Ozone when `BUILDFLAG(IS_OZONE)`, WinWindow on Windows, and otherwise reaches `NOTIMPLEMENTED()` and returns null. Consequently, the new virtual `CreatePlatformWindow()` seam is essential for an Android desktop-host subclass: without that override, the generic Aura host cannot create an Android platform window in the default Android build.
