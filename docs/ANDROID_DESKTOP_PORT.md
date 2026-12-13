@@ -1,60 +1,82 @@
 # Android Desktop Chromium Port
 
-Goal: build upstream Chromium for Android with `is_desktop_android = true`.
-This uses Chromium's native browser code, not Android WebView.
+## Exact product requirement
 
-Target: ARM64 Android tablet, Android 16, Qualcomm Adreno 735.
+The target is the **desktop Chromium browser UI running on Android**, not the
+normal Android Chrome UI with a desktop-form-factor switch. Preserve the
+existing Chromium desktop Views implementation wherever possible: browser
+frame, tab strip, toolbar, omnibox, app menu, bookmarks bar, and desktop
+interaction model. Adapt only the platform/window/input integration required
+by Android.
 
-## Upstream status
+Target device: ARM64 Android tablet (Adreno 735).
 
-Chromium documents `is_desktop_android` as configuring Chrome for Android
-for a desktop form factor. The upstream tree also has an
-`android-desktop-arm64` CI builder. This target remains experimental and
-does not guarantee full desktop Chrome parity.
-
-Extension support is incomplete: upstream Desktop Android extension code
-contains stubs and TODOs for APIs not yet supported. Validate each required API;
-do not assume full Chrome Web Store compatibility.
-
-## Host requirements
-
-Use Chromium's official Android build instructions:
-https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md
-
-The documented baseline is Linux x86-64, at least 8 GB RAM (16 GB+ recommended),
-and at least 100 GB free disk. A standard GitHub-hosted runner is not suitable
-for building this very large source tree with its default disk allocation.
-
-## Development GN args
+## Important correction to the initial build groundwork
 
 ```gn
-target_os = "android"
-target_cpu = "arm64"
 is_desktop_android = true
-is_official_build = false
-debuggable_apks = true
-symbol_level = 0
-use_remoteexec = false
+``` does not, by itself, compile the desktop Views browser window.
+
+Source inspection of the current upstream tree found a hard platform gate at
+the top of `chrome/browser/ui/views/frame/BUILD.gn`:
+
+```gn
+assert(!is_android)
 ```
 
-## Build
+The desktop frame target therefore rejects Android before the relevant desktop
+window implementation can be built. The earlier `chrome_public_apk`
+helper only targets Chromium's Android browser APK; it is not evidence that
+the desktop browser frame is included. Do not describe that APK as the
+requested desktop UI port.
 
-After syncing Chromium dependencies and running hooks:
+## Porting architecture
 
-```sh
-gn gen out/AndroidDesktop
-autoninja -C out/AndroidDesktop chrome_public_apk
-adb install -r out/AndroidDesktop/apks/ChromePublic.apk
-```
+Keep the desktop browser UI and replace/adapt its platform boundary:
 
-## Porting sequence
+1. **Browser UI layer to preserve:** `BrowserView`, desktop frame layout,
+   tab strip, toolbar, location bar, bookmark bar, app menu and associated
+   Views controls.
+2. **Window-host boundary to adapt:** desktop `BrowserFrame` /
+   `views::Widget` / native-widget integration must be mapped to
+   Android's window/activity and surface lifecycle. The desktop frame's
+   assumptions about native window handles, activation, resizing, non-client
+   frame, capture and system menus must be audited individually.
+3. **Input boundary:** preserve mouse, keyboard, wheel, drag/drop and desktop
+   accelerators; add Android touch, stylus, IME and back/lifecycle integration
+   without replacing the desktop controls with the mobile toolbar.
+4. **Rendering boundary:** use Android's supported compositor/GPU surface
+   path while retaining Views layout and painting. Validate high-DPI scaling,
+   density, insets, rotation and resizable-window behavior.
+5. **Browser services:** retain the existing Chromium profile, navigation,
+   permissions, downloads, settings and extension services where their
+   platform dependencies permit it.
 
-1. Build an unmodified upstream Desktop Android APK.
-2. Install and validate launch, rendering, navigation, keyboard, mouse,
-   tablet resizing, multi-window and lifecycle behavior on real ARM64 hardware.
-3. Implement missing desktop browser UI incrementally in Chromium itself.
-4. Audit extension installation, service workers, permissions, APIs and UI.
-5. Add performance and regression tests before device-specific optimizations.
+## Required engineering sequence
 
-A build is successful only after the APK is generated, installed and launched.
-Setting the desktop GN flag alone does not prove PC-browser parity.
+1. Map the GN target dependency closure of `chrome/browser/ui/views/frame:frame`
+   and the desktop browser window targets.
+2. Remove the blanket Android prohibition only after identifying and
+   implementing the required platform abstractions. Do not simply delete the
+   assertion: that would expose missing symbols and unsupported native-window
+   assumptions rather than port them.
+3. Add an Android desktop window host and lifecycle adapter, keeping
+   `BrowserView` as the desktop content view.
+4. Make the desktop frame, tab strip and toolbar compile under
+   `is_desktop_android` with narrowly scoped platform guards.
+5. Build, install and test on an ARM64 tablet. Add regression tests for mouse,
+   keyboard, touch, tab dragging, window resizing, rotation, process lifecycle
+   and GPU rendering.
+6. Audit extensions separately; the existing Android extension adapters are
+   incomplete and do not establish desktop extension parity.
+
+## Build status and honesty criteria
+
+The existing helper and CI workflow validate only the build script/config
+syntax. They do not compile Chromium's desktop Views UI. No APK is considered
+delivered until it is built, installed and launched on the target device.
+
+A standard hosted GitHub runner is not a suitable full Chromium build host.
+The source port can be developed and reviewed in this repository, but an
+actual full build still requires a suitably provisioned Linux x86-64 builder
+or a connected local build environment.
