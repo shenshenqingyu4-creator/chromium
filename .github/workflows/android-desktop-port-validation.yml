@@ -1,0 +1,52 @@
+name: Android Desktop Port Validation
+
+on:
+  push:
+    branches: [android-desktop-port]
+    paths:
+      - "tools/android/**"
+      - "docs/ANDROID_DESKTOP_PORT.md"
+      - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
+      - ".github/workflows/android-desktop-port-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/android/**"
+      - "docs/ANDROID_DESKTOP_PORT.md"
+      - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
+      - ".github/workflows/android-desktop-port-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build-helper:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout only porting files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            tools/android/build_desktop_android.sh
+            docs/ANDROID_DESKTOP_PORT.md
+            docs/ANDROID_DESKTOP_EXTENSIONS.md
+          sparse-checkout-cone-mode: false
+
+      - name: Validate shell syntax
+        run: bash -n tools/android/build_desktop_android.sh
+
+      - name: Validate required target configuration
+        run: |
+          set -euo pipefail
+          script=tools/android/build_desktop_android.sh
+          grep -Fq 'target_os = "android"' "$script"
+          grep -Fq 'target_cpu = "arm64"' "$script"
+          grep -Fq 'is_desktop_android = true' "$script"
+          grep -Fq 'chrome_public_apk' "$script"
+          grep -Fq 'ChromePublic.apk' "$script"
+          test -s docs/ANDROID_DESKTOP_PORT.md
+          test -s docs/ANDROID_DESKTOP_EXTENSIONS.md
