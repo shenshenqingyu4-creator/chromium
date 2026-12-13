@@ -12,6 +12,9 @@ on:
       - "docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md"
       - "docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md"
       - "docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md"
+      - "docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md"
+      - "ui/aura/window_tree_host_platform.h"
+      - "ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   pull_request:
@@ -25,6 +28,9 @@ on:
       - "docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md"
       - "docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md"
       - "docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md"
+      - "docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md"
+      - "ui/aura/window_tree_host_platform.h"
+      - "ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   workflow_dispatch:
@@ -51,6 +57,9 @@ jobs:
             docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md
             docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
             docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+            docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
+            ui/aura/window_tree_host_platform.h
+            ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
             docs/ANDROID_DESKTOP_EXTENSIONS.md
           sparse-checkout-cone-mode: false
 
@@ -77,6 +86,9 @@ jobs:
           grep -Fq 'BrowserNativeWidgetAura::InitNativeWidget()' docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
           grep -Fq 'not implement the Aura `WindowTreeHost` contract' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
           grep -Fq 'No existing Android Aura desktop host' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+          grep -Fq 'virtual std::unique_ptr<ui::PlatformWindow> CreatePlatformWindow' ui/aura/window_tree_host_platform.h
+          grep -Fq 'CreateAndSetPlatformWindow(std::move(properties))' ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
+          grep -Fq 'CreatePlatformWindow()' docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
           test -s docs/ANDROID_DESKTOP_PORT.md
           test -s docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
           test -s docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md
@@ -84,4 +96,5 @@ jobs:
           test -s docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md
           test -s docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
           test -s docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+          test -s docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
           test -s docs/ANDROID_DESKTOP_EXTENSIONS.md
