@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build Chromium's experimental Desktop Android target for ARM64.
+# Build an Android ARM64 baseline APK for bring-up only.
+# IMPORTANT: chrome_public_apk does NOT include the requested desktop Views
+# browser frame. This script is a toolchain/platform baseline, not the port.
 # Run from the Chromium source root after syncing deps and running hooks.
 #
 # Override JOBS for a suitably provisioned builder, e.g. JOBS=8.
@@ -38,10 +40,10 @@ symbol_level = 0
 use_remoteexec = false
 GN_ARGS
 
-echo "Generating $OUT_DIR for ARM64 Desktop Android..."
+echo "Generating ARM64 Android baseline config (not desktop-UI parity) in $OUT_DIR..."
 gn gen "$OUT_DIR"
 
-echo "Building chrome_public_apk with $JOBS jobs..."
+echo "Building the stock Android chrome_public_apk baseline with $JOBS jobs..."
 autoninja -C "$OUT_DIR" -j "$JOBS" chrome_public_apk
 
 APK="$OUT_DIR/apks/ChromePublic.apk"
@@ -50,7 +52,8 @@ if [[ ! -s "$APK" ]]; then
   exit 1
 fi
 
-echo "Build successful: $APK"
+echo "Baseline APK built: $APK"
+echo "NOTICE: this is not yet the desktop Chromium UI port."
 if [[ "${INSTALL:-0}" == "1" ]]; then
   if ! command -v adb >/dev/null 2>&1; then
     echo "ERROR: INSTALL=1 requested but adb is not on PATH." >&2
