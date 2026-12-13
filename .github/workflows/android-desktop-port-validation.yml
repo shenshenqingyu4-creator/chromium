@@ -7,6 +7,7 @@ on:
       - "tools/android/**"
       - "docs/ANDROID_DESKTOP_PORT.md"
       - "docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md"
+      - "docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   pull_request:
@@ -35,6 +36,7 @@ jobs:
             tools/android/build_desktop_android.sh
             docs/ANDROID_DESKTOP_PORT.md
             docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
+            docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md
             docs/ANDROID_DESKTOP_EXTENSIONS.md
           sparse-checkout-cone-mode: false
 
@@ -52,6 +54,9 @@ jobs:
           grep -Fq 'ChromePublic.apk' "$script"
           grep -Fq 'not the port' "$script"
           grep -Fq 'assert(!is_android)' docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
+          grep -Fq 'toolkit_views' docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md
+          grep -Fq 'enable_desktop_aura' docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md
           test -s docs/ANDROID_DESKTOP_PORT.md
           test -s docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md
+          test -s docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md
           test -s docs/ANDROID_DESKTOP_EXTENSIONS.md
