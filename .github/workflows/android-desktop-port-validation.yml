@@ -12,6 +12,9 @@ on:
       - "docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md"
       - "docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md"
       - "docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md"
+      - "ui/gfx/native_ui_types.h"
+      - "build/config/ozone.gni"
+      - "ui/aura/window_tree_host_platform.cc"
       - "docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md"
       - "ui/aura/window_tree_host_platform.h"
       - "ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc"
@@ -28,6 +31,9 @@ on:
       - "docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md"
       - "docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md"
       - "docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md"
+      - "ui/gfx/native_ui_types.h"
+      - "build/config/ozone.gni"
+      - "ui/aura/window_tree_host_platform.cc"
       - "docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md"
       - "ui/aura/window_tree_host_platform.h"
       - "ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc"
@@ -57,6 +63,9 @@ jobs:
             docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md
             docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
             docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+            ui/gfx/native_ui_types.h
+            build/config/ozone.gni
+            ui/aura/window_tree_host_platform.cc
             docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
             ui/aura/window_tree_host_platform.h
             ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
@@ -86,6 +95,10 @@ jobs:
           grep -Fq 'BrowserNativeWidgetAura::InitNativeWidget()' docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
           grep -Fq 'not implement the Aura `WindowTreeHost` contract' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
           grep -Fq 'No existing Android Aura desktop host' docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+          grep -Fq 'using NativeWindow = ui::WindowAndroid*' ui/gfx/native_ui_types.h
+          grep -Fq 'using AcceleratedWidget = ANativeWindow*' ui/gfx/native_ui_types.h
+          grep -Fq 'use_ozone = is_chromeos || is_fuchsia || is_linux' build/config/ozone.gni
+          grep -Fq 'NOTIMPLEMENTED();' ui/aura/window_tree_host_platform.cc
           grep -Fq 'virtual std::unique_ptr<ui::PlatformWindow> CreatePlatformWindow' ui/aura/window_tree_host_platform.h
           grep -Fq 'CreateAndSetPlatformWindow(std::move(properties))' ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
           grep -Fq 'CreatePlatformWindow()' docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
@@ -96,5 +109,8 @@ jobs:
           test -s docs/ANDROID_DESKTOP_OFFICIAL_BUILDER_AUDIT.md
           test -s docs/ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md
           test -s docs/ANDROID_DESKTOP_NATIVE_SURFACE_AURA_AUDIT.md
+          test -s ui/gfx/native_ui_types.h
+          test -s build/config/ozone.gni
+          test -s ui/aura/window_tree_host_platform.cc
           test -s docs/ANDROID_DESKTOP_PLATFORMWINDOW_FACTORY_SEAM.md
           test -s docs/ANDROID_DESKTOP_EXTENSIONS.md
