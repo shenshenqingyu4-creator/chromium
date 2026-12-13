@@ -16,6 +16,8 @@ The Android UI layer exposes:
 
 These APIs are designed around Chromium's Android view/content pipeline. They do not implement the Aura `WindowTreeHost` contract and do not themselves provide a `ui::PlatformWindow` implementation. A surface handle alone is not enough to initialize Aura's compositor, dispatch Aura events, or provide Views native-widget lifecycle.
 
+A further type-level distinction matters: `gfx::AcceleratedWidget` is `ANativeWindow*` on Android, while `WindowAndroidCompositor::GetSurfaceHandle()` returns `gpu::SurfaceHandle`. The Android host must establish the correct native-window ownership/reference lifetime and cannot assume these two handles are interchangeable merely because both identify a presentation surface.
+
 ### 2. The generic desktop Views host depends on the platform-window abstraction
 
 The generic `views::DesktopWindowTreeHostPlatform` derives from both `aura::WindowTreeHostPlatform` and `views::DesktopWindowTreeHost`. The Aura platform host delegates native-window creation to `ui::PlatformWindow` (normally through Ozone) and receives native bounds, activation, input, capture, cursor, and lifecycle callbacks through `ui::PlatformWindowDelegate`.
