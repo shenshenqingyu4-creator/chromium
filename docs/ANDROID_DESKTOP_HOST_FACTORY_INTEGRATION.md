@@ -54,6 +54,16 @@ The implementation must:
 5. Add compile-time checks and targeted tests for the Android host contract.
 6. Build and install an APK, then verify the actual desktop BrowserView on physical Android hardware with mouse and keyboard input.
 
+## Additional verified GN and interface blockers
+
+The current `ui/views/BUILD.gn` only adds `desktop_window_tree_host_platform.cc`, its public header, and `window_move_client_platform.cc` under `if (is_linux || is_fuchsia)`. Android is excluded. This must be addressed before an Android subclass can reuse the shared implementation.
+
+That source block also includes `DesktopDragDropClientOzone`, and `DesktopWindowTreeHostPlatform::CreateDragDropClient()` constructs it directly. Therefore broadening the GN condition to include Android would import an Ozone-specific drag/drop dependency. The shared host source needs a platform-neutral split or an injected Android drag/drop implementation first.
+
+Separately, `ui::PlatformWindow` currently has 28 pure virtual methods and `ui::PlatformWindowDelegate` has 11 required callbacks. A real Android implementation must satisfy the complete contract; a native-window pointer wrapper or a stub that returns a null accelerated widget is not sufficient.
+
+See [ANDROID_DESKTOP_PLATFORMWINDOW_CONTRACT.md](ANDROID_DESKTOP_PLATFORMWINDOW_CONTRACT.md) for the method groups, exact GN gate, and implementation order.
+
 ## Acceptance criteria
 
 The port is not complete merely because is_desktop_android = true is set, an ordinary Android Chrome APK builds, chrome_public_apk builds without desktop Views, a desktop-like toolbar is drawn by a separate Android UI, or a documentation-only validation workflow passes.
