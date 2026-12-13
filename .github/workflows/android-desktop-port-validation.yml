@@ -15,6 +15,8 @@ on:
     paths:
       - "tools/android/**"
       - "docs/ANDROID_DESKTOP_PORT.md"
+      - "docs/ANDROID_DESKTOP_UI_PORT_AUDIT.md"
+      - "docs/ANDROID_DESKTOP_VIEWS_DEPENDENCY_MAP.md"
       - "docs/ANDROID_DESKTOP_EXTENSIONS.md"
       - ".github/workflows/android-desktop-port-validation.yml"
   workflow_dispatch:
