@@ -80,3 +80,21 @@ A standard hosted GitHub runner is not a suitable full Chromium build host.
 The source port can be developed and reviewed in this repository, but an
 actual full build still requires a suitably provisioned Linux x86-64 builder
 or a connected local build environment.
+
+## Verified Android host-factory integration
+
+A further source audit identified two platform-specific factories that must be
+implemented together. `BrowserNativeWidgetAura::InitNativeWidget()` creates a
+Chrome-specific `BrowserDesktopWindowTreeHost`, then passes its
+`DesktopWindowTreeHost` implementation into
+`DesktopNativeWidgetAura::InitNativeWidget()`. The latter also relies on the
+general `DesktopWindowTreeHost::Create()` factory for ordinary desktop Views
+widgets. An Android Aura host alone is therefore insufficient: both the
+Chrome browser host factory and the general Views desktop host factory need
+Android implementations. See
+[`ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md`](ANDROID_DESKTOP_HOST_FACTORY_INTEGRATION.md)
+for the verified call chain and host contract.
+
+The selected route remains Android Activity / `WindowAndroid` surface hosting
+the real desktop Views/Aura UI. This branch still has no Android host
+implementation and no desktop-UI APK.
