@@ -28,6 +28,8 @@
 namespace ui {
 class ExternalBeginFrameAdapter;
 class PaintContext;
+class PlatformWindow;
+struct PlatformWindowInitProperties;
 }  // namespace ui
 
 namespace views {
@@ -230,6 +232,12 @@ class VIEWS_EXPORT DesktopWindowTreeHostPlatform
   FRIEND_TEST_ALL_PREFIXES(DesktopWindowTreeHostPlatformTest,
                            MakesParentChildRelationship);
   FRIEND_TEST_ALL_PREFIXES(DesktopWindowTreeHostPlatformTest, OnRotateFocus);
+
+  // Creates the native window used by this desktop host. Platforms that
+  // embed the desktop Views hierarchy in an existing native surface can
+  // override this without replacing the shared desktop host implementation.
+  virtual std::unique_ptr<ui::PlatformWindow> CreatePlatformWindowForDesktopHost(
+      ui::PlatformWindowInitProperties properties);
 
   // There are platform specific properties that Linux may want to add.
   virtual void AddAdditionalInitProperties(
