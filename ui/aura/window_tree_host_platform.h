@@ -60,7 +60,7 @@ class AURA_EXPORT WindowTreeHostPlatform : public WindowTreeHost,
 
   // Returns `PlatformWindow` for the platform. If
   // `PlatformWindowFactoryDelegateForTesting` is set, it uses the delegate.
-  std::unique_ptr<ui::PlatformWindow> CreatePlatformWindow(
+  virtual std::unique_ptr<ui::PlatformWindow> CreatePlatformWindow(
       ui::PlatformWindowInitProperties properties);
 
   class PlatformWindowFactoryDelegateForTesting {
